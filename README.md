@@ -1,86 +1,107 @@
-# Hitaayus – Emergency & Medical History Management
+# Hitaayus
 
-> **Interactive Frontend Prototype Disclaimer:** Hitaayus is a local-first Flutter demonstration prototype using fictional sample data stored strictly on-device. It is **not** a production healthcare application and has no remote backend, cloud database, or live authentication.
+Hitaayus is a Flutter prototype for keeping a patient's medical history on a device and sharing selected emergency information with a responder. It demonstrates patient, emergency responder, and administrator workflows on Android, iOS, and the web.
 
-## Overview
+> **Prototype and privacy notice:** This is a local-first demonstration app. It stores fictional demo records and user-entered information locally with Hive CE. It has no cloud backend, server-side account system, or production authentication. Responder sign-in and administrator approval are simulations. Do not use it to store real patient data or make clinical decisions.
 
-Hitaayus demonstrates two primary modules across three user roles (**Patient**, **Emergency Responder**, and **Administrator**):
+## What the app includes
 
-1. **Medical History Management** — Organizing patient profiles, conditions, allergies, medications, surgical records, prescriptions, and diagnostic reports locally.
-2. **Emergency Information Access** — Consent-controlled emergency triage access via QR reference tokens and local audit logging.
+- **Patient profiles:** Create and manage local patient profiles, profile photos, and emergency contacts.
+- **Medical history:** Add and review conditions, allergies, medications, surgeries, prescriptions, and diagnostic reports. Records and attached files are associated with a patient profile.
+- **Emergency profile:** Create a QR code containing an opaque emergency reference token, revoke or replace the token, choose which categories may be shared, and review access history.
+- **Responder workflow:** Use a simulated responder account to scan a QR code or enter a token. Approved responders see only categories allowed by the patient's emergency permissions; denied and granted attempts are recorded locally.
+- **Administrator tools:** Review simulated responder accounts and inspect the local emergency-access audit history.
 
-### Privacy-by-Design QR Rule
+## How emergency access works
 
-Emergency QR codes in Hitaayus encode **only an opaque `emergencyTokenId` reference** (never raw medical data or personal health details). When scanned by a responder, the app resolves permitted fields locally against the patient's `EmergencyPermission` settings.
+The QR code contains a reference such as `HTY-EMG-…`; it does not contain a patient's medical history or personal details. When a responder submits the token, `EmergencyAccessService` checks the responder's approval status, token format and active status, associated patient profile, and the patient's emergency-sharing settings. The service returns a filtered snapshot and records the access decision in the local audit log.
 
-## Technology Stack
+This is a prototype policy flow, not a security boundary for a deployed healthcare system. The app has no remote identity provider, server-side authorization, encrypted sync, or central audit service.
 
-- **Flutter & Dart** (Cross-platform Android & iOS, Material 3 via `material_ui`)
-- **Riverpod (`flutter_riverpod`)** — State management and dependency injection
-- **GoRouter (`go_router`)** — Declarative route navigation
-- **Hive CE (`hive_ce`, `hive_ce_flutter`)** — Local persistent key-value box storage
-- **QR & Media Tooling** — `qr_flutter`, `mobile_scanner`, `file_picker`, `path_provider`, `image_picker` (configured for upcoming milestones)
+## Technology
 
-## Project Structure
+- Flutter and Dart
+- Riverpod for state management and dependency injection
+- GoRouter for navigation
+- Hive CE for on-device persistence
+- `qr_flutter` and `mobile_scanner` for QR display and scanning
+- `image_picker`, `file_picker`, and `path_provider` for local photos and document attachments
+
+## Getting started
+
+### Prerequisites
+
+- Install the Flutter SDK and a compatible Dart SDK.
+- Set up at least one target platform: Android, iOS, or a supported browser for web.
+- For iOS development, use macOS with Xcode installed. Camera-based QR scanning requires a physical device or a camera-enabled simulator/emulator.
+
+### Install and run
+
+From the project root:
+
+```bash
+flutter pub get
+flutter run
+```
+
+To choose a specific connected device, list available targets and pass its ID:
+
+```bash
+flutter devices
+flutter run -d <device-id>
+```
+
+The first launch seeds a fictional patient, medical history, responders, emergency permissions, and sample audit records into local Hive storage. The patient and responder sign-in screens are demo flows; they do not authenticate against a real service. You can also register a new local patient profile in the app.
+
+### Build
+
+Use the target-specific Flutter build command for a configured platform. For example:
+
+```bash
+flutter build apk
+flutter build web
+```
+
+## Run checks
+
+The repository includes unit, persistence, and widget tests. Run static analysis and the test suite with:
+
+```bash
+flutter analyze
+flutter test
+```
+
+## Project layout
 
 ```text
 lib/
-  main.dart                 # ProviderScope entrypoint
-  app/
-    app.dart                # MaterialApp.router root widget
-    router/                 # GoRouter paths and route definitions
-    theme/                  # Centralized colors, spacing, typography, ThemeData
-  core/
-    constants/              # App constants and UserRole enum
-    services/               # Riverpod providers and bootstrap wiring
-    utils/                  # Date formatting and responsive breakpoints
-    widgets/                # ResponsiveScaffoldBody and PlaceholderFeatureScreen
+  main.dart                         App entry point
+  app/                              App widget, routing, and theme
+  core/                             Shared services, constants, utilities, and widgets
   data/
-    local/                  # Hive CE initialization, box names, and fictional seed data
-    models/                 # Immutable domain models with Map serialization
-    repositories/           # Abstract repository contracts and Hive CE implementations
+    local/                          Hive setup, box names, and fictional seed data
+    models/                         Patient, medical, responder, and audit models
+    repositories/                   Repository contracts and Hive implementations
   features/
-    onboarding/             # Splash, Prototype Overview, and Role Selection screens
-    authentication/         # Patient auth simulation route placeholder
-    patient/                # Patient Dashboard & Profile placeholders
-    medical_history/        # Medical History placeholder
-    emergency/              # Emergency Profile & QR permission placeholder
-    responder/              # Responder Dashboard, QR Scanner, and Access Result placeholders
-    admin/                  # Administrator Dashboard placeholder
-  shared/
-    components/             # SurfaceCard, StatusPill, SectionHeader, PrototypeBanner
-    widgets/                # HitaayusLogo, AppLoadingState, AppEmptyState, AppErrorState
+    onboarding/                     Onboarding and role selection
+    authentication/                 Simulated patient entry
+    patient/                        Patient profiles and emergency contacts
+    medical_history/                Medical record lists, forms, and details
+    emergency/                      Permission management and access enforcement
+    responder/                      Responder sign-in, scanning, and access results
+    admin/                           Responder review and audit dashboard
+  shared/                            Reusable UI components
+test/                                Unit and widget tests
+docs/                                Architecture and development notes
 ```
 
-## Milestone 01 Scope
+## Documentation
 
-Milestone 01 establishes:
-- Flutter project foundation and verified dependency configuration
-- Feature-first directory architecture
-- Centralized light clinical design system (white/off-white surfaces, teal & medical-blue accents)
-- Hive CE initialization and first-launch fictional demo data seeding
-- Repository abstractions and domain models for all 11 healthcare entities
-- Riverpod provider graph and GoRouter configuration across all 12 planned routes
-- Splash screen, Role Selection screen, and structured placeholder dashboards/screens
+- [Architecture](docs/ARCHITECTURE.md)
+- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
+- [Patient application audit](docs/IMPULSE_PATIENT_APPLICATION_AUDIT.md)
+- [Database migration design](docs/MILESTONE_01_1_DATABASE_MIGRATION_DESIGN.md)
 
-## Running the Application
+## License
 
-1. Fetch dependencies:
-   ```bash
-   flutter pub get
-   ```
-   *(In offline or cached environments, run `flutter pub get --offline`.)*
-2. Run static analysis and tests:
-   ```bash
-   flutter analyze
-   flutter test
-   ```
-3. Launch on an available device or emulator:
-   ```bash
-   flutter run
-   ```
-
-## Additional Documentation
-
-- [Architecture Guide](docs/ARCHITECTURE.md)
-- [Development Roadmap](docs/DEVELOPMENT_ROADMAP.md)
+No license is currently specified in this repository. Contact the project owner before redistributing or using the code beyond the permissions granted by GitHub.
