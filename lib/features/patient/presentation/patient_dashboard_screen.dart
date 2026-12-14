@@ -1,217 +1,270 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hitaayus/app/router/app_routes.dart';
 import 'package:hitaayus/app/theme/app_colors.dart';
 import 'package:hitaayus/app/theme/app_spacing.dart';
+import 'package:hitaayus/core/constants/user_role.dart';
 import 'package:hitaayus/core/services/app_providers.dart';
-import 'package:hitaayus/core/utils/date_formatter.dart';
+import 'package:hitaayus/core/utils/responsive.dart';
 import 'package:hitaayus/core/widgets/responsive_scaffold_body.dart';
-import 'package:hitaayus/shared/components/prototype_banner.dart';
-import 'package:hitaayus/shared/components/section_header.dart';
-import 'package:hitaayus/shared/components/status_pill.dart';
-import 'package:hitaayus/shared/components/surface_card.dart';
+import 'package:hitaayus/features/medical_history/presentation/medical_history_screen.dart';
+import 'package:hitaayus/features/patient/presentation/patient_profile_screen.dart';
+import 'package:hitaayus/features/patient/presentation/widgets/patient_home_tab.dart';
+import 'package:hitaayus/shared/components/liquid_glass.dart';
 import 'package:hitaayus/shared/widgets/app_status_view.dart';
+import 'package:hitaayus/shared/widgets/hitaayus_logo.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Placeholder dashboard for the Patient role demonstrating local Hive CE wiring.
-class PatientDashboardScreen extends ConsumerWidget {
+/// Responsive 3-tab Apple Health-inspired workspace shell for Patients.
+///
+/// Contains exactly three primary tabs: Home, Medical History, Profile.
+class PatientDashboardScreen extends ConsumerStatefulWidget {
   const PatientDashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final activePatientAsync = ref.watch(activePatientProvider);
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Patient Dashboard'),
-        actions: [
-          TextButton.icon(
-            onPressed: () => context.go(AppRoutes.roleSelection),
-            icon: const Icon(Icons.swap_horiz_rounded, size: 18),
-            label: const Text('Switch Role'),
-          ),
-          const SizedBox(width: AppSpacing.xs),
-        ],
-      ),
-      body: ResponsiveScaffoldBody(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Row(
-              children: [
-                StatusPill(
-                  label: 'Patient Mode',
-                  tone: StatusPillTone.teal,
-                  icon: Icons.person_outline_rounded,
-                ),
-                SizedBox(width: AppSpacing.xs),
-                StatusPill(
-                  label: 'Milestone 01 Foundation',
-                  tone: StatusPillTone.neutral,
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            const PrototypeBanner(),
-            const SizedBox(height: AppSpacing.xl),
-            const SectionHeader(
-              title: 'Active Local Profile',
-              subtitle: 'Loaded from Hive CE persistent storage',
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            activePatientAsync.when(
-              data: (patient) {
-                if (patient == null) {
-                  return AppEmptyState(
-                    title: 'No Patient Profile Found',
-                    description: 'Create or select a local patient profile in Milestone 02.',
-                    actionLabel: 'Open Auth Simulation',
-                    onAction: () => context.push(AppRoutes.patientAuth),
-                  );
-                }
-                return SurfaceCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 24,
-                            backgroundColor: AppColors.primaryTealSoft,
-                            child: Text(
-                              patient.bloodGroup,
-                              style: textTheme.titleSmall?.copyWith(
-                                color: AppColors.primaryTealDark,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  patient.fullName,
-                                  style: textTheme.titleLarge,
-                                ),
-                                const SizedBox(height: AppSpacing.xxs),
-                                Text(
-                                  'DOB: ${DateFormatter.formatShortDate(patient.dateOfBirth)} • ${patient.gender}',
-                                  style: textTheme.bodyMedium,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      const Divider(),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        'Opaque Emergency Token: ${patient.emergencyTokenId}',
-                        style: textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                );
-              },
-              loading: () => const AppLoadingState(
-                message: 'Reading patient profile from Hive CE...',
-              ),
-              error: (error, _) => AppErrorState(
-                title: 'Unable to Read Patient Profile',
-                description: '$error',
-                onRetry: () => ref.invalidate(activePatientProvider),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            const SectionHeader(
-              title: 'Patient Modules',
-              subtitle:
-                  'Routes configured for upcoming implementation milestones',
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ModuleNavTile(
-              icon: Icons.badge_outlined,
-              title: 'Patient Profile',
-              subtitle: 'Demographics, blood group, and emergency contacts',
-              onTap: () => context.push(AppRoutes.patientProfile),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ModuleNavTile(
-              icon: Icons.medical_information_outlined,
-              title: 'Medical History',
-              subtitle:
-                  'Conditions, allergies, medications, surgeries, and reports',
-              onTap: () => context.push(AppRoutes.medicalHistory),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ModuleNavTile(
-              icon: Icons.qr_code_2_rounded,
-              title: 'Emergency Profile & QR',
-              subtitle:
-                  'Opaque emergency token QR and field-level consent flags',
-              onTap: () => context.push(AppRoutes.emergencyProfile),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _ModuleNavTile(
-              icon: Icons.login_rounded,
-              title: 'Patient Authentication Simulation',
-              subtitle: 'Local registration and profile switching simulation',
-              onTap: () => context.push(AppRoutes.patientAuth),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  ConsumerState<PatientDashboardScreen> createState() =>
+      _PatientDashboardScreenState();
 }
 
-class _ModuleNavTile extends StatelessWidget {
-  const _ModuleNavTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+class _PatientDashboardScreenState
+    extends ConsumerState<PatientDashboardScreen> {
+  int _selectedTabIndex = 0;
+  String? _lastPatientId;
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+  static const List<LiquidGlassNavItem> _navItems = [
+    LiquidGlassNavItem(
+      label: 'Home',
+      icon: CupertinoIcons.heart,
+      activeIcon: CupertinoIcons.heart_fill,
+    ),
+    LiquidGlassNavItem(
+      label: 'Medical History',
+      icon: CupertinoIcons.doc_text,
+      activeIcon: CupertinoIcons.doc_text_fill,
+    ),
+    LiquidGlassNavItem(
+      label: 'Profile',
+      icon: CupertinoIcons.person_crop_circle,
+      activeIcon: CupertinoIcons.person_crop_circle_fill,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return SurfaceCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      onTap: onTap,
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.medicalBlueSoft,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+    final activePatientAsync = ref.watch(activePatientProvider);
+    final patientsAsync = ref.watch(patientsProvider);
+    final colors = context.appColors;
+    final useRail = Responsive.isTabletOrLarger(context);
+    final patientCount = patientsAsync.asData?.value.length ?? 0;
+
+    final bodyContent = activePatientAsync.when(
+      data: (patient) {
+        if (patient == null) {
+          _lastPatientId = null;
+          return ResponsiveScaffoldBody(
+            child: AppEmptyState(
+              icon: CupertinoIcons.person_crop_circle_badge_plus,
+              title: 'No Active Patient Profile',
+              description: 'Create a new patient profile or choose an existing one to open your personal health overview.',
+              actionLabel: 'Register New Patient',
+              onAction: () => context.push(AppRoutes.patientRegistration),
             ),
-            child: Icon(icon, color: AppColors.medicalBlueDark, size: 20),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: textTheme.titleSmall),
-                const SizedBox(height: 2),
-                Text(subtitle, style: textTheme.bodySmall),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-        ],
+          );
+        }
+
+        if (_lastPatientId != null && _lastPatientId != patient.id) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _selectedTabIndex != 0) {
+              setState(() => _selectedTabIndex = 0);
+            }
+          });
+        }
+        _lastPatientId = patient.id;
+
+        // When extendBody is true, ResponsiveScaffoldBody reads the Scaffold-injected
+        // bottom MediaQuery inset inside its own build context below the Scaffold.
+        final bottomExtraPadding = useRail ? AppSpacing.xl : AppSpacing.lg;
+
+        switch (_selectedTabIndex) {
+          case 0:
+            return ResponsiveScaffoldBody(
+              maxWidth: 920,
+              includeBottomSafeArea: useRail,
+              padding: EdgeInsets.fromLTRB(
+                Responsive.horizontalPadding(context),
+                AppSpacing.lg,
+                Responsive.horizontalPadding(context),
+                bottomExtraPadding,
+              ),
+              child: PatientHomeTab(
+                patient: patient,
+                totalProfilesCount: patientCount,
+                onOpenMedicalHistoryTab: () =>
+                    setState(() => _selectedTabIndex = 1),
+              ),
+            );
+          case 1:
+            return ResponsiveScaffoldBody(
+              maxWidth: 920,
+              includeBottomSafeArea: useRail,
+              padding: EdgeInsets.fromLTRB(
+                Responsive.horizontalPadding(context),
+                AppSpacing.lg,
+                Responsive.horizontalPadding(context),
+                bottomExtraPadding,
+              ),
+              child: const MedicalHistoryBody(),
+            );
+          case 2:
+          default:
+            return ResponsiveScaffoldBody(
+              maxWidth: 920,
+              includeBottomSafeArea: useRail,
+              padding: EdgeInsets.fromLTRB(
+                Responsive.horizontalPadding(context),
+                AppSpacing.lg,
+                Responsive.horizontalPadding(context),
+                bottomExtraPadding,
+              ),
+              child: const PatientProfileBody(),
+            );
+        }
+      },
+      loading: () => const ResponsiveScaffoldBody(
+        child: AppLoadingState(message: 'Loading local patient profile...'),
       ),
+      error: (error, _) => ResponsiveScaffoldBody(
+        child: AppErrorState(
+          title: 'Could Not Load Patient Workspace',
+          description: '$error',
+          onRetry: () => ref.invalidate(patientsProvider),
+        ),
+      ),
+    );
+
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    final isCompactHeader = screenWidth < 480;
+    final useTwoRowHeader = screenWidth < 430 || textScale >= 1.2;
+
+    Future<void> switchRole() async {
+      await ref
+          .read(selectedRoleProvider.notifier)
+          .selectRole(UserRole.patient);
+      if (context.mounted) {
+        context.go(AppRoutes.roleSelection);
+      }
+    }
+
+    final compactButtonStyle = TextButton.styleFrom(
+      padding: EdgeInsets.symmetric(
+        horizontal: isCompactHeader ? 8 : 12,
+        vertical: 8,
+      ),
+      minimumSize: const Size(0, 44),
+      tapTargetSize: MaterialTapTargetSize.padded,
+      textStyle: Theme.of(context).textTheme.labelLarge
+          ?.copyWith(fontSize: isCompactHeader ? 13 : 14),
+    );
+
+    final switchProfileBtn = TextButton.icon(
+      style: compactButtonStyle,
+      onPressed: () => context.push(AppRoutes.patientAuth),
+      icon: Icon(CupertinoIcons.person_2, size: isCompactHeader ? 16 : 17),
+      label: const Text('Switch'),
+    );
+
+    final switchRoleBtn = TextButton.icon(
+      style: compactButtonStyle,
+      onPressed: switchRole,
+      icon: Icon(
+        CupertinoIcons.arrow_right_arrow_left,
+        size: isCompactHeader ? 16 : 17,
+      ),
+      label: const Text('Switch Role'),
+    );
+
+    return Scaffold(
+      extendBody: !useRail,
+      appBar: AppBar(
+        titleSpacing: isCompactHeader ? 12 : 16,
+        title: HitaayusBrandHeader(compact: isCompactHeader),
+        actions: useTwoRowHeader
+            ? null
+            : [
+                switchProfileBtn,
+                switchRoleBtn,
+                SizedBox(width: isCompactHeader ? 4 : AppSpacing.xs),
+              ],
+        bottom: useTwoRowHeader
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(44),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Flexible(child: switchProfileBtn),
+                      const SizedBox(width: 4),
+                      Flexible(child: switchRoleBtn),
+                    ],
+                  ),
+                ),
+              )
+            : null,
+      ),
+      body: useRail
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    border: Border(right: BorderSide(color: colors.divider)),
+                  ),
+                  child: NavigationRail(
+                    selectedIndex: _selectedTabIndex,
+                    onDestinationSelected: (idx) =>
+                        setState(() => _selectedTabIndex = idx),
+                    labelType: NavigationRailLabelType.all,
+                    backgroundColor: Colors.transparent,
+                    indicatorColor: colors.accentSoft,
+                    selectedIconTheme: IconThemeData(color: colors.accent),
+                    unselectedIconTheme: IconThemeData(
+                      color: colors.textSecondary,
+                    ),
+                    selectedLabelTextStyle: TextStyle(
+                      color: colors.accent,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 12,
+                    ),
+                    unselectedLabelTextStyle: TextStyle(
+                      color: colors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 12,
+                    ),
+                    destinations: [
+                      for (final item in _navItems)
+                        NavigationRailDestination(
+                          icon: Icon(item.icon),
+                          selectedIcon: Icon(item.activeIcon),
+                          label: Text(item.label),
+                        ),
+                    ],
+                  ),
+                ),
+                Expanded(child: bodyContent),
+              ],
+            )
+          : bodyContent,
+      bottomNavigationBar: useRail
+          ? null
+          : LiquidGlassBottomNavBar(
+              items: _navItems,
+              currentIndex: _selectedTabIndex,
+              onTap: (index) => setState(() => _selectedTabIndex = index),
+            ),
     );
   }
 }

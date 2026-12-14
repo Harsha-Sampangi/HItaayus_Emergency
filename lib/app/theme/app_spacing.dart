@@ -1,4 +1,4 @@
-/// Spacing and corner radius scale for consistent visual rhythm.
+/// Consistent Apple HIG-aligned spacing and corner radius tokens.
 class AppSpacing {
   const AppSpacing._();
 
@@ -11,8 +11,8 @@ class AppSpacing {
   static const double xxl = 32;
   static const double xxxl = 48;
 
-  static const double radiusSm = 10;
-  static const double radiusMd = 14;
-  static const double radiusLg = 20;
+  static const double radiusSm = 12;
+  static const double radiusMd = 18;
+  static const double radiusLg = 24;
   static const double radiusPill = 999;
 }

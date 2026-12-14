@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  cupertino_ui: ^1.1.7
   cupertino_icons: ^1.0.8
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.5
@@ -28,3 +29,7 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/hitaayus_logo_full.png
+    - assets/images/hitaayus_symbol.png
+    - assets/images/hitaayus_wordmark.png

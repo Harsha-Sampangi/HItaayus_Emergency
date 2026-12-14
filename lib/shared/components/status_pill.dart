@@ -4,12 +4,12 @@ import 'package:hitaayus/app/theme/app_spacing.dart';
 
 enum StatusPillTone { teal, blue, neutral, success, warning, emergency }
 
-/// Accessible compact status or category pill badge.
+/// Adaptive compact status or category pill badge.
 class StatusPill extends StatelessWidget {
   const StatusPill({
     super.key,
     required this.label,
-    this.tone = StatusPillTone.teal,
+    this.tone = StatusPillTone.blue,
     this.icon,
   });
 
@@ -19,25 +19,14 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final (bg, fg) = switch (tone) {
-      StatusPillTone.teal => (
-        AppColors.primaryTealSoft,
-        AppColors.primaryTealDark,
-      ),
-      StatusPillTone.blue => (
-        AppColors.medicalBlueSoft,
-        AppColors.medicalBlueDark,
-      ),
-      StatusPillTone.neutral => (
-        AppColors.surfaceMuted,
-        AppColors.textSecondary,
-      ),
-      StatusPillTone.success => (AppColors.successSoft, AppColors.success),
-      StatusPillTone.warning => (AppColors.warningSoft, AppColors.warning),
-      StatusPillTone.emergency => (
-        AppColors.emergencySoft,
-        AppColors.emergency,
-      ),
+      StatusPillTone.teal ||
+      StatusPillTone.blue => (colors.accentSoft, colors.accent),
+      StatusPillTone.neutral => (colors.surfaceSecondary, colors.textSecondary),
+      StatusPillTone.success => (colors.successSoft, colors.success),
+      StatusPillTone.warning => (colors.warningSoft, colors.warning),
+      StatusPillTone.emergency => (colors.criticalSoft, colors.critical),
     };
 
     return Container(
@@ -56,9 +45,14 @@ class StatusPill extends StatelessWidget {
             Icon(icon, size: 14, color: fg),
             const SizedBox(width: AppSpacing.xxs + 2),
           ],
-          Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: fg),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: fg),
+            ),
           ),
         ],
       ),

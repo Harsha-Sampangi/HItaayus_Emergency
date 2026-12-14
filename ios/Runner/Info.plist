@@ -26,6 +26,10 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Camera access allows emergency responders to scan Hitaayus QR tokens during local demonstrations.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Photo library access lets patients attach profile photos and medical documents locally.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

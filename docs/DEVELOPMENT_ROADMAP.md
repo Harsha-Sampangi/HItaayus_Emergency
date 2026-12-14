@@ -4,36 +4,30 @@ This roadmap outlines the incremental delivery plan for the Hitaayus frontend pr
 
 ## Milestone 01 — Project Foundation (Completed)
 
-- Flutter project setup & cross-platform dependency configuration (`flutter_riverpod`, `go_router`, `hive_ce`, `hive_ce_flutter`, `qr_flutter`, `mobile_scanner`, `file_picker`, `path_provider`, `image_picker`)
-- Feature-first directory layout (`app/`, `core/`, `data/`, `features/`, `shared/`)
-- Centralized clinical design system (`AppColors`, `AppSpacing`, `AppTypography`, `AppTheme`) and reusable UI primitives
-- Hive CE initialization, 11 domain models, repository abstractions, and one-time fictional demo data seeding
-- GoRouter 12-route foundation, Splash screen, Role Selection screen, and structured placeholder dashboards
-- Verification via `dart format`, `flutter analyze`, and unit/widget tests
+- Flutter project setup & cross-platform dependency configuration
+- Feature-first directory layout, centralized clinical design system, Hive CE initialization, GoRouter, and Riverpod configuration
 
-## Milestone 02 — Patient Onboarding, Authentication Simulation & Profile Management
+## Milestone 02 — Patient Onboarding, Simulated Authentication & Profile Management (Completed)
 
-- Interactive onboarding walkthrough (`/onboarding`)
-- Simulated local patient authentication and multi-profile switcher (`/auth/patient`)
-- Full patient registration and profile editing (`/patient/profile`) persisted in Hive CE
-- Local avatar upload via `image_picker` + `path_provider`
-- Emergency contact CRUD management
+- Single-page onboarding (`/onboarding`) and simulated patient profile switcher (`/auth/patient`)
+- Three-section patient registration (`/patient/register`) with unique non-sequential `HTY-XXXX-XXXX` IDs
+- Patient profile management (`/patient/profile`), persistent local photo storage (`image_picker` + `path_provider`), and emergency contacts CRUD
 
-## Milestone 03 — Medical History Management
+## Milestone 03 — Medical History Management (Completed)
 
-- Tabbed Medical History workspace (`/patient/medical-history`)
-- Create, edit, and archive workflows for medical conditions, allergies (with severity alerts), active medications, and previous surgeries
-- Prescription & diagnostic report attachment workflows using `file_picker` and local file storage via `path_provider`
+- Patient-isolated Medical History Dashboard (`/patient/medical-history`) with summary metrics and six category cards
+- Dedicated list, detail, and validated form experiences for Medical Conditions, Allergies, Medications, Surgical History, Prescriptions, and Diagnostic Reports
+- Persistent local PDF/image attachment storage (`file_picker`, `image_picker`, `path_provider`), image zoom preview, graceful PDF/missing-file fallbacks, and automatic cleanup on deletion
 
-## Milestone 04 — Emergency Profile, QR Token & Responder Access
+## Milestone 04 — Emergency Profile, QR Token, Responder & Admin Access (Completed)
 
-- Patient Emergency Profile & granular field-level consent toggles (`/patient/emergency-profile`)
-- Opaque `emergencyTokenId` QR generation using `qr_flutter` (zero PHI inside QR payload)
-- Emergency Responder QR scanner (`/responder/scanner`) via `mobile_scanner` plus manual token input fallback
-- Authorized Emergency Access Result view (`/responder/access-result`) with automatic `EmergencyAccessLog` persistence
+- Patient Emergency Profile (`/patient/emergency-profile`), `qr_flutter` token-only QR generation, token revocation/regeneration, field-level emergency permissions (`/patient/emergency-profile/permissions`), and patient access history (`/patient/emergency-profile/history`)
+- Dedicated `EmergencyAccessService` enforcing token validity, revocation checks, responder approval, and field-level permissions outside UI widgets
+- Simulated Responder login and verification states (`/responder/auth`, `/responder`), `mobile_scanner` QR scanner with duplicate-scan cooldown + manual token fallback (`/responder/scanner`), and permitted-only Emergency Access Result view (`/responder/access-result`)
+- Administrator Responder Registry (Approve/Reject) and filterable Emergency Access Audit History (`/admin`)
+- Independent unit tests, Hive persistence tests, and deterministic end-to-end widget tests
 
-## Milestone 05 — Administrator Governance & Prototype Polish
+## Milestone 05 — Prototype Polish & Platform Verification
 
-- Administrator audit log viewer with filtering and responder badge attribution (`/admin`)
-- Demo dataset reset / seed restoration tools
+- Demo dataset reset / seed restoration tools in Admin console
 - Responsive tablet & mobile polish, accessibility review, and end-to-end verification on Android and iOS targets

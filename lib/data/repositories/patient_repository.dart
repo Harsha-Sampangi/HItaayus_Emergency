@@ -6,6 +6,7 @@ import 'package:hitaayus/data/models/patient_profile.dart';
 abstract class PatientRepository {
   Future<List<PatientProfile>> getAllPatients();
   Future<PatientProfile?> getPatientById(String id);
+  Future<PatientProfile?> getPatientByHitaayusId(String hitaayusId);
   Future<PatientProfile?> getPatientByEmergencyToken(String tokenId);
   Future<void> savePatient(PatientProfile patient);
   Future<void> deletePatient(String id);
@@ -20,7 +21,9 @@ class HivePatientRepository implements PatientRepository {
   @override
   Future<List<PatientProfile>> getAllPatients() async {
     final box = _db.recordBox(HiveBoxes.patients);
-    return box.values.map(PatientProfile.fromMap).toList();
+    final list = box.values.map(PatientProfile.fromMap).toList();
+    list.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    return list;
   }
 
   @override
@@ -28,6 +31,17 @@ class HivePatientRepository implements PatientRepository {
     final raw = _db.recordBox(HiveBoxes.patients).get(id);
     if (raw == null) return null;
     return PatientProfile.fromMap(raw);
+  }
+
+  @override
+  Future<PatientProfile?> getPatientByHitaayusId(String hitaayusId) async {
+    final patients = await getAllPatients();
+    for (final patient in patients) {
+      if (patient.hitaayusId == hitaayusId) {
+        return patient;
+      }
+    }
+    return null;
   }
 
   @override

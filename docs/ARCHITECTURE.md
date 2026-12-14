@@ -2,75 +2,61 @@
 
 ## 1. Architectural Pattern
 
-Hitaayus uses a **feature-first modular architecture** layered cleanly into presentation (`features/`), state & navigation (`app/`, `core/services/`), reusable UI (`shared/`), and persistence (`data/`).
+Hitaayus uses a **feature-first modular architecture** layered cleanly into presentation (`features/`), domain services (`EmergencyAccessService`), state & navigation (`app/`, `core/services/`), reusable UI (`shared/`), and persistence (`data/`).
 
 ```text
-UI (Screens & Shared Widgets)
+UI (Patient / Responder / Admin Screens)
         │ watches / invokes
         ▼
-Riverpod Providers (app_providers.dart)
-        │ depends on abstractions
+Riverpod Controllers & Services (app_providers.dart, emergency_providers.dart)
+        │ enforces policy via
         ▼
-Repository Interfaces (data/repositories/)
+EmergencyAccessService (lib/features/emergency/application/emergency_access_service.dart)
+        │ depends on patient-scoped abstractions
+        ▼
+Repository & Storage Interfaces (data/repositories/, core/services/)
         │ implemented by
         ▼
-Hive CE Local Storage (data/local/ & data/models/)
+Hive CE & App Documents Storage (data/local/, path_provider)
 ```
 
-### Key Principles
+### Key Security & Privacy Principles
 
-1. **Repository Abstraction:** UI widgets and Riverpod providers interact with abstract classes (`PatientRepository`, `MedicalHistoryRepository`, `EmergencyRepository`, `ResponderRepository`, `AuditLogRepository`, `PreferencesRepository`). Hive CE implementations (`HivePatientRepository`, etc.) can be swapped for a remote API or encrypted backend in the future without modifying screens.
-2. **Thin UI Widgets:** Business logic, persistence coordination, and state transitions reside in repositories and Riverpod notifiers rather than inside widget `build` methods.
-3. **Zero Sensitive Data in QR Codes:** `PatientProfile.emergencyTokenId` serves as an opaque lookup key. Medical details remain exclusively inside local Hive boxes and are filtered by `EmergencyPermission` at read time.
+1. **Opaque Token-Only QR Payloads:** `IdGenerator.generateEmergencyTokenId` creates cryptographically random tokens (`HTY-EMG-XXXX-XXXX-XXXX`) checked against both active and historical `EmergencyTokenRecord` entries. QR payloads never store patient names, blood groups, allergies, conditions, medications, or contacts, and tokens are never treated as authentication credentials.
+2. **Centralized Access Enforcement (`EmergencyAccessService`):** All QR scans and manual token lookups route through `EmergencyAccessService.evaluateAndLogAccess`, which enforces in sequence:
+   - Responder profile exists and has `ResponderVerificationStatus.approved`
+   - Token matches `^HTY-EMG-[A-Z0-9-]{6,32}$`
+   - `EmergencyTokenRecord` exists and `isActive == true` (not revoked)
+   - `PatientProfile` exists and matches `tokenRecord.patientId`
+   - `EmergencyPermission.isQrAccessEnabled == true` and at least one requested category is permitted
+   - Constructs a `PermittedEmergencySnapshot` containing **only** permitted categories—restricted fields are never fetched or passed to the UI.
+3. **Token Revocation & Regeneration:** Revoking a token marks its `EmergencyTokenRecord` inactive (`isActive = false`, `revokedAt = now`) and clears `PatientProfile.emergencyTokenId`. Regeneration creates a new token only after explicit user confirmation while preserving historical audit logs and medical history. Deleting a patient revokes all associated tokens and deletes active permissions while keeping audit history.
+4. **Mandatory Audit Logging:** Both granted and denied attempts write an `EmergencyAccessLog` (`id`, `patientId`, `responderId`, `responderName`, `tokenReference`, `accessMethod`, `wasGranted`, `denialReason`, `categoriesRequested`, `categoriesGranted`, `accessedAt`) without copying patient medical records into the log. `QrScannerScreen` enforces a 2-second duplicate-scan cooldown so consecutive camera frames do not create duplicate log rows.
+5. **Simulated Responder Verification:** Demo responders (`Approved`, `Pending Verification`, `Rejected`, plus newly created pending demo accounts) are stored in `responders` and reviewed in `AdminDashboardScreen`. Verification is explicitly labeled as a local prototype simulation.
 
 ## 2. Local Data Strategy (Hive CE)
 
-`HiveDatabaseService` initializes Hive CE under the `hitaayus_db` application documents subdirectory via `Hive.initFlutter(AppConstants.hiveSubDirectory)` (with `customPath` injection for isolated tests).
+`HiveDatabaseService` initializes Hive CE under `hitaayus_db` via `Hive.initFlutter(AppConstants.hiveSubDirectory)` and opens 13 boxes (`app_preferences`, `patients`, `medical_conditions`, `allergies`, `medications`, `surgeries`, `prescriptions`, `diagnostic_reports`, `emergency_contacts`, `emergency_permissions`, `emergency_tokens`, `responders`, `audit_logs`).
 
-### Opened Hive Boxes
-
-| Box Name | Contents |
-| :--- | :--- |
-| `app_preferences` | Seed completion flag, last selected `UserRole`, active `patientId`, onboarding state |
-| `patients` | `PatientProfile` records keyed by `id` |
-| `medical_conditions` | `MedicalCondition` records |
-| `allergies` | `Allergy` records with `AllergySeverity` |
-| `medications` | `Medication` records |
-| `surgeries` | `SurgeryRecord` records |
-| `prescriptions` | `PrescriptionRecord` metadata & local file paths |
-| `diagnostic_reports` | `DiagnosticReport` metadata & local file paths |
-| `emergency_contacts` | `EmergencyContact` records |
-| `emergency_permissions` | `EmergencyPermission` consent flags keyed by `patientId` |
-| `responders` | `ResponderProfile` demo responder records |
-| `audit_logs` | `EmergencyAccessLog` entries |
-
-### Persistence Across Restarts
-
-- Models serialize cleanly to `Map<String, dynamic>` via `toMap()` and `fromMap()`, avoiding brittle code-generation dependencies while supporting straightforward schema evolution.
-- First-launch seeding (`_seedIfNeeded`) runs only when `PreferenceKeys.hasSeededDemoData` is `false`. Subsequent app restarts preserve all user-created patient profiles and edits.
+On startup, idempotent non-destructive helpers (`_ensureDemoRespondersSeeded`, `_ensureExistingTokensIndexed`) upgrade existing local Milestone 01–03 databases cleanly without resetting user-created profiles, revocations, or permissions.
 
 ## 3. Navigation Architecture (GoRouter)
-
-All 12 routes are registered in `lib/app/router/app_router.dart`:
 
 | Route | Screen | Milestone Status |
 | :--- | :--- | :--- |
 | `/` | `SplashScreen` | Implemented |
-| `/onboarding` | `OnboardingScreen` | Placeholder Overview |
+| `/onboarding` | `OnboardingScreen` | Implemented |
 | `/role-selection` | `RoleSelectionScreen` | Implemented |
-| `/auth/patient` | `PatientAuthScreen` | Placeholder |
-| `/patient` | `PatientDashboardScreen` | Placeholder Dashboard (Live Hive summary) |
-| `/patient/profile` | `PatientProfileScreen` | Placeholder |
-| `/patient/medical-history` | `MedicalHistoryScreen` | Placeholder |
-| `/patient/emergency-profile` | `EmergencyProfileScreen` | Placeholder |
-| `/responder` | `ResponderDashboardScreen` | Placeholder Dashboard |
-| `/responder/scanner` | `QrScannerScreen` | Placeholder |
-| `/responder/access-result` | `EmergencyAccessResultScreen` | Placeholder |
-| `/admin` | `AdminDashboardScreen` | Placeholder Dashboard (Live audit count) |
-
-## 4. Design System
-
-Defined centrally in `lib/app/theme/`:
-- **Surface Hierarchy:** Off-white canvas (`#F8FAFC`), crisp white cards (`#FFFFFF`), muted slate borders (`#E2E8F0`).
-- **Clinical Accents:** Primary Teal (`#0D9488`) and Medical Blue (`#0284C7`), paired with restrained semantic indicators for success, warning, and critical emergency alerts.
-- **Reusable Primitives:** `SurfaceCard`, `StatusPill`, `SectionHeader`, `PrototypeBanner`, `AppLoadingState`, `AppEmptyState`, `AppErrorState`, and `ResponsiveScaffoldBody`.
+| `/auth/patient` | `PatientAuthScreen` | Implemented |
+| `/patient` | `PatientDashboardScreen` | Implemented |
+| `/patient/register` | `PatientRegistrationScreen` | Implemented |
+| `/patient/profile` | `PatientProfileScreen` | Implemented |
+| `/patient/medical-history` (+ 6 category sub-routes) | Medical History module | Implemented |
+| `/patient/emergency-profile` | `EmergencyProfileScreen` | Implemented |
+| `/patient/emergency-profile/permissions` | `EmergencyPermissionsScreen` | Implemented |
+| `/patient/emergency-profile/history` | `PatientAccessHistoryScreen` | Implemented |
+| `/responder/auth` | `ResponderAuthScreen` | Implemented |
+| `/responder` | `ResponderDashboardScreen` | Implemented |
+| `/responder/scanner` | `QrScannerScreen` | Implemented |
+| `/responder/access-result` | `EmergencyAccessResultScreen` | Implemented |
+| `/admin` | `AdminDashboardScreen` | Implemented |

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hitaayus/app/theme/app_colors.dart';
 import 'package:hitaayus/app/theme/app_spacing.dart';
 
-/// Minimal rounded card with subtle border and optional interactive tap state.
+/// Solid high-contrast Apple-inspired card with hairline border and restrained shadow.
 class SurfaceCard extends StatelessWidget {
   const SurfaceCard({
     super.key,
@@ -21,22 +21,30 @@ class SurfaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final radius = BorderRadius.circular(AppSpacing.radiusMd);
     final decoration = BoxDecoration(
-      color: backgroundColor ?? AppColors.surface,
+      color: backgroundColor ?? colors.surface,
       borderRadius: radius,
-      border: Border.all(color: borderColor ?? AppColors.border),
-      boxShadow: const [
+      border: Border.all(color: borderColor ?? colors.border),
+      boxShadow: [
         BoxShadow(
-          color: AppColors.shadow,
+          color: colors.shadow,
           blurRadius: 12,
-          offset: Offset(0, 4),
+          offset: const Offset(0, 3),
         ),
       ],
     );
 
     if (onTap == null) {
-      return Container(decoration: decoration, padding: padding, child: child);
+      return Container(
+        decoration: decoration,
+        child: Material(
+          type: MaterialType.transparency,
+          borderRadius: radius,
+          child: Padding(padding: padding, child: child),
+        ),
+      );
     }
 
     return Material(

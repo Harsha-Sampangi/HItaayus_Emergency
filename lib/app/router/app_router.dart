@@ -5,15 +5,25 @@ import 'package:hitaayus/app/router/app_routes.dart';
 import 'package:hitaayus/core/widgets/responsive_scaffold_body.dart';
 import 'package:hitaayus/features/admin/presentation/admin_dashboard_screen.dart';
 import 'package:hitaayus/features/authentication/presentation/patient_auth_screen.dart';
+import 'package:hitaayus/features/emergency/presentation/emergency_permissions_screen.dart';
 import 'package:hitaayus/features/emergency/presentation/emergency_profile_screen.dart';
+import 'package:hitaayus/features/emergency/presentation/patient_access_history_screen.dart';
 import 'package:hitaayus/features/medical_history/presentation/medical_history_screen.dart';
+import 'package:hitaayus/features/medical_history/presentation/screens/allergies_list_screen.dart';
+import 'package:hitaayus/features/medical_history/presentation/screens/conditions_list_screen.dart';
+import 'package:hitaayus/features/medical_history/presentation/screens/diagnostic_reports_list_screen.dart';
+import 'package:hitaayus/features/medical_history/presentation/screens/medications_list_screen.dart';
+import 'package:hitaayus/features/medical_history/presentation/screens/prescriptions_list_screen.dart';
+import 'package:hitaayus/features/medical_history/presentation/screens/surgeries_list_screen.dart';
 import 'package:hitaayus/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:hitaayus/features/onboarding/presentation/role_selection_screen.dart';
 import 'package:hitaayus/features/onboarding/presentation/splash_screen.dart';
 import 'package:hitaayus/features/patient/presentation/patient_dashboard_screen.dart';
 import 'package:hitaayus/features/patient/presentation/patient_profile_screen.dart';
+import 'package:hitaayus/features/patient/presentation/patient_registration_screen.dart';
 import 'package:hitaayus/features/responder/presentation/emergency_access_result_screen.dart';
 import 'package:hitaayus/features/responder/presentation/qr_scanner_screen.dart';
+import 'package:hitaayus/features/responder/presentation/responder_auth_screen.dart';
 import 'package:hitaayus/features/responder/presentation/responder_dashboard_screen.dart';
 import 'package:hitaayus/shared/widgets/app_status_view.dart';
 
@@ -48,6 +58,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const PatientDashboardScreen(),
       ),
       GoRoute(
+        path: AppRoutes.patientRegistration,
+        name: 'patientRegistration',
+        builder: (context, state) => const PatientRegistrationScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.responderAuth,
+        name: 'responderAuth',
+        builder: (context, state) => const ResponderAuthScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.responderDashboard,
         name: 'responderDashboard',
         builder: (context, state) => const ResponderDashboardScreen(),
@@ -68,9 +88,49 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const MedicalHistoryScreen(),
       ),
       GoRoute(
+        path: AppRoutes.medicalConditions,
+        name: 'medicalConditions',
+        builder: (context, state) => const ConditionsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.medicalAllergies,
+        name: 'medicalAllergies',
+        builder: (context, state) => const AllergiesListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.medicalMedications,
+        name: 'medicalMedications',
+        builder: (context, state) => const MedicationsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.medicalSurgeries,
+        name: 'medicalSurgeries',
+        builder: (context, state) => const SurgeriesListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.medicalPrescriptions,
+        name: 'medicalPrescriptions',
+        builder: (context, state) => const PrescriptionsListScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.medicalReports,
+        name: 'medicalReports',
+        builder: (context, state) => const DiagnosticReportsListScreen(),
+      ),
+      GoRoute(
         path: AppRoutes.emergencyProfile,
         name: 'emergencyProfile',
         builder: (context, state) => const EmergencyProfileScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.emergencyPermissions,
+        name: 'emergencyPermissions',
+        builder: (context, state) => const EmergencyPermissionsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.patientAccessHistory,
+        name: 'patientAccessHistory',
+        builder: (context, state) => const PatientAccessHistoryScreen(),
       ),
       GoRoute(
         path: AppRoutes.qrScanner,

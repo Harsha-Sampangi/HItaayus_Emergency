@@ -1,9 +1,10 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:hitaayus/app/theme/app_colors.dart';
 import 'package:hitaayus/app/theme/app_spacing.dart';
 import 'package:hitaayus/shared/components/surface_card.dart';
 
-/// Reusable loading view with restrained clinical presentation.
+/// Reusable loading view with restrained Apple-style indicator.
 class AppLoadingState extends StatelessWidget {
   const AppLoadingState({super.key, this.message = 'Loading local records...'});
 
@@ -11,18 +12,19 @@ class AppLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 28,
               height: 28,
               child: CircularProgressIndicator(
                 strokeWidth: 2.5,
-                color: AppColors.primaryTeal,
+                color: colors.accent,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -38,13 +40,14 @@ class AppLoadingState extends StatelessWidget {
   }
 }
 
-/// Reusable empty state card for lists or uninitialized records.
+/// Reusable adaptive empty state card with optional gentle emoji or Cupertino icon.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
     super.key,
     required this.title,
     required this.description,
-    this.icon = Icons.folder_open_rounded,
+    this.icon = CupertinoIcons.folder,
+    this.emoji,
     this.actionLabel,
     this.onAction,
   });
@@ -52,24 +55,29 @@ class AppEmptyState extends StatelessWidget {
   final String title;
   final String description;
   final IconData icon;
+  final String? emoji;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
     return SurfaceCard(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 48,
-            height: 48,
-            decoration: const BoxDecoration(
-              color: AppColors.surfaceMuted,
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: colors.surfaceSecondary,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: AppColors.textMuted),
+            alignment: Alignment.center,
+            child: emoji != null
+                ? Text(emoji!, style: const TextStyle(fontSize: 22))
+                : Icon(icon, color: colors.textSecondary, size: 24),
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
@@ -93,7 +101,7 @@ class AppEmptyState extends StatelessWidget {
   }
 }
 
-/// Reusable recoverable error view.
+/// Reusable recoverable error view with high-contrast semantic styling.
 class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
@@ -111,21 +119,22 @@ class AppErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
     return SurfaceCard(
-      borderColor: AppColors.emergencySoft,
+      borderColor: colors.critical.withValues(alpha: 0.4),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
-              color: AppColors.emergencySoft,
+            decoration: BoxDecoration(
+              color: colors.criticalSoft,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
-              Icons.error_outline_rounded,
-              color: AppColors.emergency,
+            child: Icon(
+              CupertinoIcons.exclamationmark_circle,
+              color: colors.critical,
             ),
           ),
           const SizedBox(height: AppSpacing.md),

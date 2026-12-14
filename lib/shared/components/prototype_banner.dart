@@ -1,9 +1,10 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:material_ui/material_ui.dart';
 import 'package:hitaayus/app/theme/app_colors.dart';
 import 'package:hitaayus/app/theme/app_spacing.dart';
 import 'package:hitaayus/core/constants/app_constants.dart';
 
-/// Subtle prototype disclosure banner for local demo clarity.
+/// Restrained adaptive prototype disclosure banner.
 class PrototypeBanner extends StatelessWidget {
   const PrototypeBanner({super.key, this.message});
 
@@ -11,6 +12,7 @@ class PrototypeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
@@ -18,19 +20,21 @@ class PrototypeBanner extends StatelessWidget {
         vertical: AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.medicalBlueSoft.withValues(alpha: 0.65),
+        color: colors.accentSoft.withValues(
+          alpha: context.isDarkMode ? 0.55 : 0.7,
+        ),
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        border: Border.all(color: AppColors.medicalBlueSoft),
+        border: Border.all(color: colors.accent.withValues(alpha: 0.2)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 1),
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
             child: Icon(
-              Icons.info_outline_rounded,
+              CupertinoIcons.info_circle,
               size: 16,
-              color: AppColors.medicalBlueDark,
+              color: colors.accent,
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -38,7 +42,7 @@ class PrototypeBanner extends StatelessWidget {
             child: Text(
               message ?? AppConstants.prototypeNotice,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: AppColors.medicalBlueDark,
+                color: colors.textPrimary,
                 fontWeight: FontWeight.w500,
               ),
             ),

@@ -16,6 +16,24 @@ class EmergencyContact {
   final String phoneNumber;
   final bool isPrimary;
 
+  EmergencyContact copyWith({
+    String? id,
+    String? patientId,
+    String? name,
+    String? relationship,
+    String? phoneNumber,
+    bool? isPrimary,
+  }) {
+    return EmergencyContact(
+      id: id ?? this.id,
+      patientId: patientId ?? this.patientId,
+      name: name ?? this.name,
+      relationship: relationship ?? this.relationship,
+      phoneNumber: phoneNumber ?? this.phoneNumber,
+      isPrimary: isPrimary ?? this.isPrimary,
+    );
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

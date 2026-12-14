@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' as cupertino;
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hitaayus/app/theme/app_colors.dart';
@@ -34,13 +35,14 @@ class PlaceholderFeatureScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final colors = context.appColors;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
         leading: IconButton(
           tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const Icon(cupertino.CupertinoIcons.back),
           onPressed: () {
             if (context.canPop()) {
               context.pop();
@@ -66,12 +68,12 @@ class PlaceholderFeatureScreen extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: AppColors.primaryTealSoft,
+                          color: colors.accentSoft,
                           borderRadius: BorderRadius.circular(
                             AppSpacing.radiusSm,
                           ),
                         ),
-                        child: Icon(icon, color: AppColors.primaryTealDark),
+                        child: Icon(icon, color: colors.accent),
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -112,12 +114,12 @@ class PlaceholderFeatureScreen extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 3),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 3),
                             child: Icon(
-                              Icons.check_circle_outline_rounded,
+                              cupertino.CupertinoIcons.check_mark_circled,
                               size: 16,
-                              color: AppColors.primaryTeal,
+                              color: colors.accent,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.xs),
